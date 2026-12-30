@@ -1,0 +1,12 @@
+services:
+  skillpath:
+    build: .
+    ports:
+      - "127.0.0.1:8000:8000"
+    volumes:
+      - learner-data:/app/var
+    environment:
+      SKILLPATH_SECURE_COOKIE: "0"
+      SKILLPATH_LOCAL_LLM: "0"
+volumes:
+  learner-data:

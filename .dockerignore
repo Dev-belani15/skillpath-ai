@@ -1,0 +1,9 @@
+.venv
+.git
+var
+raw-data
+*.csv
+*.parquet
+*.db*
+.env*
+__pycache__

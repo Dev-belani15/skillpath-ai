@@ -1,0 +1,192 @@
+{
+  "schema": 1,
+  "metadata": {
+    "id": "skillpath-bkt-v1",
+    "name": "Bayesian Knowledge Tracing",
+    "source": {
+      "name": "ASSISTments 2009–2010 Skill Builder (corrected one-row-per-problem release)",
+      "url": "https://sites.google.com/site/assistmentsdata/home/2009-2010-assistment-data/skill-builder-data-2009-2010",
+      "download_page": "https://drive.google.com/file/d/1NNXHFRxcArrU0ZJSb9BIL56vmUt5FhlE/view",
+      "input_sha256": "162ef8d2d28bcbfea6591a282994062bd8d5eaa00636544292a0d268dca6e5da"
+    },
+    "training_status": "trained_on_real_data",
+    "evaluation_status": "held_out_learners",
+    "train_learners": 2484,
+    "test_learners": 627,
+    "raw_rows": 346860,
+    "split": "SHA-256 by learner, ~80/20; within-learner order_id order",
+    "domain": "Six broad math topics mapped by an explicit allow-list. App exercises are new and not externally validated.",
+    "baseline": "Per-topic constant correctness rate from the training cohort with Laplace smoothing.",
+    "calibration": "ECE: 10 equal-width bins. Lower ECE, log loss, and Brier are better.",
+    "train_attempts": 91189,
+    "test_attempts": 24387,
+    "metrics": {
+      "bkt": {
+        "log_loss": 0.576451,
+        "brier": 0.195116,
+        "accuracy": 0.717308,
+        "ece_10_bins": 0.019468
+      },
+      "baseline": {
+        "log_loss": 0.634512,
+        "brier": 0.221385,
+        "accuracy": 0.664575,
+        "ece_10_bins": 0.011389
+      }
+    },
+    "by_skill": {
+      "arithmetic": {
+        "train_attempts": 25190,
+        "train_learners": 1274,
+        "test_attempts": 7408,
+        "test_learners": 328,
+        "bkt": {
+          "log_loss": 0.571955,
+          "brier": 0.192954,
+          "accuracy": 0.723407,
+          "ece_10_bins": 0.024148
+        },
+        "baseline": {
+          "log_loss": 0.639938,
+          "brier": 0.223804,
+          "accuracy": 0.663742,
+          "ece_10_bins": 0.02481
+        }
+      },
+      "fractions": {
+        "train_attempts": 21827,
+        "train_learners": 1376,
+        "test_attempts": 5215,
+        "test_learners": 336,
+        "bkt": {
+          "log_loss": 0.543156,
+          "brier": 0.18019,
+          "accuracy": 0.743241,
+          "ece_10_bins": 0.023526
+        },
+        "baseline": {
+          "log_loss": 0.585411,
+          "brier": 0.197945,
+          "accuracy": 0.730968,
+          "ece_10_bins": 0.03593
+        }
+      },
+      "decimals": {
+        "train_attempts": 10960,
+        "train_learners": 918,
+        "test_attempts": 2647,
+        "test_learners": 224,
+        "bkt": {
+          "log_loss": 0.519483,
+          "brier": 0.170304,
+          "accuracy": 0.761239,
+          "ece_10_bins": 0.032434
+        },
+        "baseline": {
+          "log_loss": 0.596255,
+          "brier": 0.20308,
+          "accuracy": 0.717794,
+          "ece_10_bins": 0.022665
+        }
+      },
+      "percentages": {
+        "train_attempts": 8467,
+        "train_learners": 870,
+        "test_attempts": 1992,
+        "test_learners": 225,
+        "bkt": {
+          "log_loss": 0.586825,
+          "brier": 0.19977,
+          "accuracy": 0.710843,
+          "ece_10_bins": 0.031593
+        },
+        "baseline": {
+          "log_loss": 0.673027,
+          "brier": 0.239999,
+          "accuracy": 0.60241,
+          "ece_10_bins": 0.022058
+        }
+      },
+      "algebra": {
+        "train_attempts": 18827,
+        "train_learners": 859,
+        "test_attempts": 5527,
+        "test_learners": 233,
+        "bkt": {
+          "log_loss": 0.630225,
+          "brier": 0.219227,
+          "accuracy": 0.667632,
+          "ece_10_bins": 0.045818
+        },
+        "baseline": {
+          "log_loss": 0.681079,
+          "brier": 0.243822,
+          "accuracy": 0.594355,
+          "ece_10_bins": 0.052201
+        }
+      },
+      "geometry": {
+        "train_attempts": 5918,
+        "train_learners": 389,
+        "test_attempts": 1598,
+        "test_learners": 99,
+        "bkt": {
+          "log_loss": 0.601396,
+          "brier": 0.205757,
+          "accuracy": 0.711514,
+          "ece_10_bins": 0.023447
+        },
+        "baseline": {
+          "log_loss": 0.623905,
+          "brier": 0.216182,
+          "accuracy": 0.68398,
+          "ece_10_bins": 0.005547
+        }
+      }
+    }
+  },
+  "pooled": {
+    "initial": 0.61575676,
+    "learn": 0.03744259,
+    "guess": 0.330953313,
+    "slip": 0.19576419
+  },
+  "topics": {
+    "arithmetic": {
+      "initial": 0.616313307,
+      "learn": 0.02401556,
+      "guess": 0.38529143,
+      "slip": 0.179747018
+    },
+    "fractions": {
+      "initial": 0.682010632,
+      "learn": 0.032916066,
+      "guess": 0.329811355,
+      "slip": 0.18202377
+    },
+    "decimals": {
+      "initial": 0.572970377,
+      "learn": 0.059120082,
+      "guess": 0.341678848,
+      "slip": 0.122569861
+    },
+    "percentages": {
+      "initial": 0.49594348,
+      "learn": 0.096289197,
+      "guess": 0.143578366,
+      "slip": 0.212794257
+    },
+    "algebra": {
+      "initial": 0.530402673,
+      "learn": 0.031663709,
+      "guess": 0.352352086,
+      "slip": 0.240273349
+    },
+    "geometry": {
+      "initial": 0.740959738,
+      "learn": 0.02640402,
+      "guess": 0.41462967,
+      "slip": 0.23705961
+    }
+  }
+}
