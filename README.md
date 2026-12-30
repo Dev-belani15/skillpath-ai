@@ -1,5 +1,7 @@
 # SkillPath AI
 
+[**Live demo**](https://skillpath-ai.embarko.app/) · [Model card](ml/MODEL_CARD.md)
+
 **A personalized mathematics learning studio powered by a trained knowledge-tracing model.**
 
 SkillPath adapts practice to the learner's estimated knowledge rather than sending every learner through the same fixed sequence. It uses a real statistical machine-learning model, a transactional API and an original question bank. No cloud AI key or hosted LLM is necessary.
