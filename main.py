@@ -29,6 +29,8 @@ def provider_budget():
 Reply=Annotated[str,StringConstraints(strip_whitespace=True,min_length=1,max_length=400)]
 class Conversation(BaseModel):
     history:list[Reply]=Field(default_factory=list,max_length=20)
+class Followup(Conversation):
+    consent:StrictBool=False
 class Interpret(Conversation):
     text:Reply
     consent:StrictBool=False
@@ -81,6 +83,22 @@ def interpret(body:Interpret):
     if not provider_budget():
         return {"choice":None,"source":"fallback","message":"The optional request limit has been reached; continue without the external model."}
     return interpret_choice(body.text,result["question"],result["suggestions"])
+
+@app.post("/api/followup")
+def followup(body:Followup):
+    from dialogue import next_turn
+    from provider import configured,generate_followup
+    if not body.consent:
+        raise HTTPException(403,"Optional external follow-ups require your permission for this response.")
+    fallback={"question":None,"source":"fallback"}
+    if not configured():
+        return {"question":None,"source":"unavailable"}
+    if not body.history:
+        return fallback
+    result=next_turn(body.history)
+    if result.get("done") or not result.get("suggestions") or not provider_budget():
+        return fallback
+    return generate_followup(body.history[-1],result["question"],result["suggestions"],{**result["context"],"phase":result["phase"]})
 
 app.mount("/",StaticFiles(directory=Path(__file__).parent/"web",html=True),name="web")
 if __name__=="__main__":

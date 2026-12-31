@@ -15,7 +15,7 @@
   const button = (label, cls, handler) => {
     const b = element('button', cls, label); b.type = 'button'; b.addEventListener('click', handler); return b;
   };
-  const emptyState = () => ({history: [], checks: [], draft: ''});
+  const emptyState = () => ({history: [], checks: [], draft: '', questions: []});
   let storeOK = true, discarded = false;
   const read = () => {
     let raw;
@@ -25,12 +25,12 @@
       const data = JSON.parse(raw);
       if (data.version !== 1 || !Array.isArray(data.history) || data.history.length > 20 ||
           data.history.some(x => typeof x !== 'string' || !x.trim() || x.length > 400)) throw Error();
-      return {history: data.history.slice(), checks: allText(data.checks).filter(k => /^stage:[\w-]{1,100}$|^test:\d{1,2}$/.test(k)).slice(0,48), draft: txt(data.draft).slice(0,400)};
+      return {history: data.history.slice(), checks: allText(data.checks).filter(k => /^stage:[\w-]{1,100}$|^test:\d{1,2}$/.test(k)).slice(0,48), draft: txt(data.draft).slice(0,400), questions:Array.isArray(data.questions)?data.questions.slice(0,data.history.length+1).map(q=>typeof q==='string'&&q.length<=220?q:null):[]};
     } catch (_) {
       discarded = true; try { localStorage.removeItem(key); } catch (_) { storeOK = false; } return emptyState();
     }
   };
-  let saved = read(), current = null, busy = false, assistBusy = false, assistToken = 0, seq = 0, optIn = false, expanded = false;
+  let saved = read(), current = null, aiFallback = false, busy = false, assistBusy = false, assistToken = 0, seq = 0, optIn = false, expanded = false;
   function persist() {
     try {
       if (!saved.history.length && !saved.checks.length && !saved.draft) localStorage.removeItem(key);
@@ -53,6 +53,7 @@
     $('answer').readOnly = !open; $('submit-answer').disabled = !open || !$('answer').value.trim();
     $('submit-answer').firstChild.nodeValue = busy && current ? 'Thinking… ' : 'Send reply ';
     $('interpret').disabled = !open || !optIn || !$('answer').value.trim();
+    $('ai-followup').disabled = !open || !optIn || !$('answer').value.trim();
     $('back').disabled = busy || assistBusy || !saved.history.length;
     $('reset').disabled = busy || assistBusy;
     $('suggestions').querySelectorAll('button').forEach(b => { b.disabled = !open; });
@@ -86,8 +87,8 @@
     const entries = Array.isArray(turn.transcript) ? turn.transcript : [];
     $('thread-wrap').hidden = !entries.length; $('thread-list').replaceChildren();
     $('thread-count').textContent = entries.length ? '(' + entries.length + ')' : '';
-    for (const item of entries) {
-      const li = element('li'); li.append(element('p','asked',txt(item.question)),element('p','answered',txt(item.answer))); $('thread-list').append(li);
+    for (const [idx,item] of entries.entries()) {
+      const li = element('li'); li.append(element('p','asked',txt(saved.questions[idx]||item.question)),element('p','answered',txt(item.answer))); $('thread-list').append(li);
     }
   }
   function choices() {
@@ -124,22 +125,31 @@
     notes(result.context || {}, done); thread(result);
     if (done) { displayPlan(result.roadmap); }
     else {
-      $('phase').textContent = phaseNames[result.phase] || 'Your next step'; $('question').textContent = result.question;
-      $('question-help').textContent = phaseHelp(result); $('answer').value = saved.draft;
+      $('phase').textContent = (phaseNames[result.phase] || 'Your next step')+(saved.questions[saved.history.length]?' · AI-assisted':''); $('question').textContent = saved.questions[saved.history.length]||result.question;
+      $('question-help').textContent = [phaseHelp(result),aiFallback?'AI assistance was unavailable; this local question keeps your path moving.':''].filter(Boolean).join(' '); $('answer').value = saved.draft;
       $('answer').placeholder = saved.history.length ? 'Your reply…' : 'e.g. I like agentic AI…'; choices();
       if (saved.history.length >= 20) showError('This conversation has reached its limit. Revise the last answer or start a new path.',null);
     }
     const heading = done ? $('plan-title') : $('question');
     if (moveFocus) { animate(done ? $('roadmap') : $('conversation-area')); heading.focus({preventScroll:true}); if (heading.getBoundingClientRect().top < 0 || heading.getBoundingClientRect().top > innerHeight * .8) heading.scrollIntoView({block:'center'}); }
-    say(done ? 'Your learning roadmap is ready.' : 'Current question: ' + result.question);
+    say(done ? 'Your learning roadmap is ready.' : 'Current question: ' + (saved.questions[saved.history.length]||result.question));
   }
-  async function evaluate(history, {changed = false, draft = saved.draft, focus = true} = {}) {
+  async function evaluate(history, {changed = false, draft = saved.draft, focus = true, ai = false} = {}) {
     if (busy) return; const ticket = ++seq; busy = true; expanded = false; clearError(); clearAssist(); refreshControls();
     try {
       const result = await http('/api/conversation',{history});
       if (ticket !== seq) return;
       if (!result || typeof result.question !== 'string' || typeof result.done !== 'boolean' || (result.done && !result.roadmap)) throw Error();
-      saved = {history: history.slice(),draft: result.done ? '' : draft,checks: changed ? [] : saved.checks};
+      aiFallback=false; const keep=saved.questions.slice(0,history.length+1);
+      if(ai && optIn && !result.done && history.length) {
+        try {
+          const generated=await http('/api/followup',{history,consent:true},12000);
+          if(ticket!==seq)return;
+          if(generated.source==='groq'&&typeof generated.question==='string'&&generated.question.length<=220) keep[history.length]=generated.question;
+          else { keep[history.length]=null; aiFallback=true; }
+        } catch (_) { keep[history.length]=null; aiFallback=true; }
+      }
+      saved = {history: history.slice(),draft: result.done ? '' : draft,checks: changed ? [] : saved.checks,questions:keep};
       current = result; persist(); render(result,focus);
     } catch (err) {
       if (ticket !== seq) return;
@@ -148,9 +158,9 @@
       showError(msg,() => evaluate(history,{changed,draft,focus}));
     } finally { if(ticket === seq){busy = false; refreshControls();} }
   }
-  function send(value) {
+  function send(value, ai=false) {
     const clean = txt(value).trim(); if (!current || current.done || busy || assistBusy || !clean || clean.length > 400 || saved.history.length >= 20) return;
-    evaluate([...saved.history,clean],{changed:true,draft:''});
+    evaluate([...saved.history,clean],{changed:true,draft:'',ai});
   }
   function stageTiming(stage) {
     const a = num(stage.start_week), b = num(stage.end_week);
@@ -197,7 +207,7 @@
     const resources = Array.isArray(data.resources) ? data.resources.filter(r => r && txt(r.label) && safeURL(r.url)) : [];
     if(resources.length){const sec=planBlock('Further reading'),list=element('ul','resource-list');for(const r of resources){const a=element('a','',r.label + ' ↗');a.href=safeURL(r.url);a.target='_blank';a.rel='noopener noreferrer';const li=element('li');li.append(a);list.append(li);}sec.append(list);root.append(sec);}
     const entries = Array.isArray(current.transcript) ? current.transcript : [];
-    if(entries.length){const details=element('details','road-extras'),list=element('ol','plan-thread');details.append(element('summary','','Review your conversation'));for(const t of entries){const li=element('li');li.append(element('p','asked',txt(t.question)),element('p','answered',txt(t.answer)));list.append(li);}details.append(list);root.append(details);}
+    if(entries.length){const details=element('details','road-extras'),list=element('ol','plan-thread');details.append(element('summary','','Review your conversation'));for(const [idx,t] of entries.entries()){const li=element('li');li.append(element('p','asked',txt(saved.questions[idx]||t.question)),element('p','answered',txt(t.answer)));list.append(li);}details.append(list);root.append(details);}
     if(txt(data.disclaimer))root.append(element('p','disclaimer',data.disclaimer));
   }
   function downloadPlan(plan) {
@@ -230,6 +240,7 @@
   $('reset').addEventListener('click',()=>$('reset-dialog').showModal());$('reset-cancel').addEventListener('click',()=>$('reset-dialog').close());
   $('reset-confirm').addEventListener('click',()=>{$('reset-dialog').close();saved=emptyState();discarded=false;current=null;clearAssist();persist();$('answer').value='';$('roadmap').replaceChildren();$('thread-list').replaceChildren();$('thread').open=false;$('thread-wrap').hidden=true;$('question').textContent='Opening a fresh fieldguide…';$('question-help').textContent='';$('phase').textContent='';$('suggestions').replaceChildren();$('suggestion-wrap').hidden=true;$('roadmap').hidden=true;$('conversation-area').hidden=false;notes({},false);evaluate([]);});
   $('interpret').addEventListener('click',getMatch);
+  $('ai-followup').addEventListener('click',()=>send($('answer').value,true));
   $('answer').value=saved.draft;notes({},false);persist();refreshControls();evaluate(saved.history,{focus:false});
   http('/api/health').then(h=>{optIn=h.provider_configured===true;refreshControls();}).catch(()=>{optIn=false;refreshControls();});
 })();

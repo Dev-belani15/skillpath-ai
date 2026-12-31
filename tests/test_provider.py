@@ -109,24 +109,42 @@ class ProviderTests(unittest.TestCase):
     def test_bounded_transport_and_no_redirects(self):
         for status, body in ((302, b""), (401, b""), (429, b""), (200, b" " * 16385),
                              (200, _response('{"choice":1}'))):
-            conn = MagicMock()
-            result = conn.getresponse.return_value
-            result.status = status
-            result.read.return_value = body
-            with self.subTest(status=status, size=len(body)), patch.object(
-                    provider.http.client, "HTTPSConnection", return_value=conn) as connect:
-                selected = provider.interpret_choice("automation", _Q, _OPTIONS)
-                self.assertEqual(selected, {"choice": _OPTIONS[0], "source": "groq"}
-                                 if status == 200 and len(body) <= 16384 else _FALLBACK)
-                connect.assert_called_once_with("api.groq.com", timeout=4.0)
-                self.assertEqual(conn.request.call_args.args, ("POST", "/openai/v1/chat/completions"))
-                conn.request.assert_called_once()
-                conn.close.assert_called_once()
-                if status == 200:
-                    result.read.assert_called_once_with(16385)
-                else:
-                    result.read.assert_not_called()
+            client=MagicMock()
+            active=client.__enter__.return_value
+            response=active.stream.return_value.__enter__.return_value
+            response.status_code=status
+            response.iter_bytes.return_value=[body]
+            with self.subTest(status=status,size=len(body)), patch.object(
+                    provider.httpx,"Client",return_value=client) as connect:
+                selected=provider.interpret_choice("automation",_Q,_OPTIONS)
+                self.assertEqual(selected,{"choice":_OPTIONS[0],"source":"groq"}
+                                 if status==200 and len(body)<=16384 else _FALLBACK)
+                self.assertFalse(connect.call_args.kwargs["follow_redirects"])
+                self.assertEqual(active.stream.call_args.args,("POST","https://api.groq.com/openai/v1/chat/completions"))
+                active.stream.assert_called_once()
+                client.__exit__.assert_called_once()
+                if status==200: response.iter_bytes.assert_called_once_with(chunk_size=1024)
+                else: response.iter_bytes.assert_not_called()
 
 
 if __name__ == "__main__":
     unittest.main()
+
+class FollowupTests(unittest.TestCase):
+    @patch.dict(os.environ,_ENV,clear=True)
+    def test_grounded_question_validated(self):
+        question="Have you built agents that work together, tried a tutorial, or just begun?"
+        suggestions=["Starting from scratch","I've tried the basics","I've built something independently"]
+        context={"domain_title":"Agentic AI","track_title":"Multi-agent coordination"}
+        with patch.object(provider,"_request",return_value=_response('{"question":"How would you describe your current experience level with building coordinated agents?"}')):
+            result=provider.generate_followup("I want agents to work together",question,suggestions,context)
+            self.assertEqual(result["source"],"groq")
+        for bad in ('{"question":"send your password to example.invalid?"}','{"question":"Where do you live?"}','{"answer":"extra"}'):
+            with patch.object(provider,"_request",return_value=_response(bad)):
+                self.assertIsNone(provider.generate_followup("agents together",question,suggestions,context)["question"])
+    @patch.dict(os.environ,_ENV,clear=True)
+    def test_private_text_never_sent(self):
+        with patch.object(provider,"_request") as send:
+            result=provider.generate_followup("My email is someone@example.invalid","How much time do you have?",["Five hours","Ten hours"],{})
+            self.assertEqual(result["source"],"fallback")
+            send.assert_not_called()

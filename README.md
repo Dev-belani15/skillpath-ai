@@ -32,7 +32,7 @@ Career suggestions are educational exploration, not professional career counseli
 
 ## Optional AI interpretation
 
-No API key is required for the built-in domains and pathways. If you choose to configure an optional Groq model, use server environment variables `SKILLPATH_GROQ_API_KEY` and `SKILLPATH_GROQ_MODEL`. Pick a model supporting chat completions and JSON output from the official provider documentation. Do not put a key in JavaScript, your repository, or public browser storage; configure it in a secure server environment. Users must opt in separately before sending a bounded, filtered vocabulary representation of their reply and the current question/options to the provider. Full conversation history is not sent. The assistant maps the response to an existing suggestion or asks to clarify; unrecognized input and provider failure never break the normal flow. External interpretation is optional, not a claim of unrestricted AI career counseling. An in-process global rate limit of five calls/minute and thirty/hour reduces anonymous paid-proxy abuse; production deployment would also need account-level quotas and edge rate limiting.
+No API key is required for the built-in domains and pathways. If you choose to configure an optional Groq model, use server environment variables `SKILLPATH_GROQ_API_KEY` and `SKILLPATH_GROQ_MODEL`. Pick a model supporting chat completions and JSON output from the official provider documentation. Do not put a key in JavaScript, your repository, or public browser storage; configure it in a secure server environment. Users must opt in separately before sending a bounded, filtered vocabulary representation of their reply and the current question/options to the provider. Full conversation history is not sent. Optional AI can map a response to an existing suggestion or adapt the wording of the next grounded question to the learner's latest reply. Neither changes the validated career decision or invents a new career model; unrecognized input and provider failure never break the normal flow. The tested model is `openai/gpt-oss-120b`. External interpretation is optional, not a claim of unrestricted AI career counseling. An in-process global rate limit of five calls/minute and thirty/hour reduces anonymous paid-proxy abuse; production deployment would also need account-level quotas and edge rate limiting.
 
 There is no user account or server-side conversation database in this prototype. Conversation and milestone state are stored in the local browser; users can clear it. The API processes bounded inputs without logging their content. Avoid including private details in replies.
 
@@ -41,7 +41,7 @@ There is no user account or server-side conversation database in this prototype.
 - `knowledge.py`: original domain and specialty knowledge, resource references, project alternatives and milestone content.
 - `dialogue.py`: pure contextual conversation state and branch selection; replay validated from user's responses.
 - `roadmap.py`: prerequisite-ordered milestones, pacing, goals, project adaptation.
-- `provider.py`: optional bounded external interpretation, fail-closed.
+- `provider.py`: optional bounded external interpretation and follow-up generation, fail-closed.
 - `main.py`: typed FastAPI endpoints, privacy and content-length guards.
 - `web/`: responsive conversation workspace and progress tracker.
 
