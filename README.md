@@ -2,6 +2,10 @@
 
 **V3 · contextual career discovery and personalized learning**
 
+[**Live career guide on ChatGPT Sites**](https://skillpath-ai.roomyserval1024.chatgpt.site) · [Original math ML project (V1)](https://github.com/Dev-belani15/skillpath-ai/tree/v1-math)
+
+The live deployment runs an equivalent JavaScript Worker port of the Python conversation and roadmap engines, with opt-in Groq access protected by server-side limits. The repository documents the original FastAPI implementation.
+
 The original trained Bayesian mathematics application is preserved on the [v1-math branch](https://github.com/Dev-belani15/skillpath-ai/tree/v1-math) and its [Embarko demo](https://skillpath-ai.embarko.app/) remains available. V3 is a tech-first contextual career guide; its career recommendations are not produced by the original trained mathematics model.
 
 ## Start
