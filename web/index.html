@@ -1,7 +1,59 @@
 <!doctype html>
-<html lang="en"><head>
-<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#faf9f5"><meta name="description" content="A quiet study workspace that uses your practice to find the next useful lesson.">
-<title>SkillPath · Learning studio</title><link rel="icon" href="/static/mark.svg" type="image/svg+xml"><link rel="stylesheet" href="/static/styles.css"><script type="module" src="/static/app.mjs"></script>
-</head><body><a href="#main" class="skip">Skip to workspace</a>
-<header class="mast"><div class="mastinner"><a href="#overview" class="brand" aria-label="SkillPath home"><img alt="" width="36" height="36" src="/static/mark.svg"><span>SkillPath<span class="ai">AI</span></span></a><nav aria-label="Main"><a href="#overview" data-nav="overview">Workspace</a><a href="#map" data-nav="map">Skill map</a><a href="#model" data-nav="model">Model notes</a></nav><span class="private"><i></i> Personal workspace</span></div></header>
-<main id="main" tabindex="-1"><div class="loading" role="status"><span class="pulse"></span> Opening your learning path…</div></main><footer><span class="footmark">SkillPath <i>Learning studio</i></span><span>Your workspace is linked to this browser.</span></footer><div id="announce" class="sr" aria-live="polite"></div><noscript>This learning workspace needs JavaScript to load your lessons and save answers.</noscript></body></html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f8f4">
+<title>SkillPath · Career fieldguide</title>
+<meta name="description" content="A conversation about what you like to build, and a learning route you can make your own.">
+<link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231b3b33'/%3E%3Cpath d='M10 29 L18 21 L18 12 M18 21 L29 10' stroke='%23d8fa91' stroke-width='3' fill='none'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+</head>
+<body>
+<a class="skip" href="#workspace">Skip to your path</a>
+<header class="masthead"><div class="wrap head-inner">
+  <a href="/" class="brand" aria-label="SkillPath home"><svg aria-hidden="true" viewBox="0 0 38 38"><rect width="38" height="38" rx="10"/><path d="M9 28 18 19V9m0 10 10-10m-5 0h5v5"/></svg><span>SkillPath<span class="brand-dot">.</span></span></a>
+  <span class="head-divider" aria-hidden="true"></span><span class="edition">Learning studio</span>
+  <nav aria-label="Workspace"><a href="#workspace" id="workspace-link">Workspace</a><button class="about-link" id="about-button" type="button">How it works</button></nav>
+</div></header>
+<main class="wrap">
+  <section class="intro" aria-labelledby="page-title">
+    <div class="intro-copy"><p class="kicker"><span class="bar"></span> CAREER FIELDGUIDE <span class="dim-divider">/</span> <span class="light-label">STUDIO 01</span></p>
+    <h1 id="page-title">Find your <em>direction.</em></h1>
+    <p class="standfirst" id="intro-sub">Start with something you like. Each reply shapes the next question and the project you’ll learn by building.</p></div>
+    <div class="paper-map" aria-hidden="true">
+      <svg viewBox="0 0 258 122" fill="none"><defs><pattern id="paperdots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#a1ada0"/></pattern></defs><rect width="258" height="122" fill="url(#paperdots)" opacity=".52"/><path d="M3 95h45c19 0 26-53 50-53h32c31 0 30 41 62 41h60" stroke="#c0c6b7" stroke-dasharray="4 5"/><path d="M3 95h38c24 0 28-24 54-24h38c28 0 37-53 68-53h49" stroke="#216144" stroke-width="2.5"/><circle cx="97" cy="71" r="6" fill="#f6f7ed" stroke="#216144" stroke-width="2"/><circle cx="201" cy="18" r="6" fill="#d8f398" stroke="#216144" stroke-width="2"/><path d="m241 11 10 7-10 7" stroke="#216144" stroke-width="2.5"/><text x="4" y="113">START / 01</text><text x="177" y="108">OPEN ROUTE</text></svg>
+    </div>
+  </section>
+  <section class="workspace" id="workspace" tabindex="-1" aria-label="Career conversation and learning roadmap">
+    <section class="desk">
+      <div class="desk-bar"><span class="kicker"><span class="active-light"></span> <span id="desk-mode">THE CONVERSATION</span></span><p id="turn-label" class="mono">YOUR WORKSPACE</p></div>
+      <section id="conversation-area" class="desk-inner" aria-labelledby="question">
+        <div id="thread-wrap" hidden><details class="thread" id="thread"><summary><span>Conversation so far</span><span class="thread-number" id="thread-count"></span></summary><ol id="thread-list"></ol></details></div>
+        <p id="phase" class="phase mono"></p>
+        <h2 id="question" tabindex="-1">Opening your fieldguide…</h2>
+        <p class="intro-help" id="question-help"></p>
+        <form id="reply-form">
+          <label for="answer" class="sr">Your reply</label>
+          <div class="composer"><textarea id="answer" name="answer" placeholder="Write your reply…" rows="2" maxlength="400" aria-describedby="input-help"></textarea>
+            <div class="composer-tools"><span id="input-help">In your own words</span><button id="submit-answer" class="primary" type="submit" disabled>Send reply <span aria-hidden="true">↗</span></button></div>
+          </div>
+        </form>
+        <div id="suggestion-wrap" hidden><p class="options-label">Or try a starting point</p><div id="suggestions" class="chips" role="group" aria-label="Suggested answers"></div></div>
+        <div id="assist-wrap" hidden><details class="assist" id="assist"><summary>Help match my wording</summary><p>Optional: send this reply, the current question and its choices to Groq to suggest a match. Don’t include personal details. Your regular answers don’t need this service.</p><button id="interpret" class="secondary" type="button">Send this reply to Groq</button><div id="match" role="status"></div></details></div>
+        <p class="quiet-note">No account needed. Avoid sharing names, emails or other personal details.</p>
+      </section>
+      <section id="roadmap" class="desk-inner" aria-label="Personalized learning route" hidden></section>
+      <div id="error" class="error" role="alert" hidden></div>
+      <div class="desk-footer"><button id="back" class="text-button" type="button" disabled>← Revise last answer</button><button id="reset" class="text-button" type="button">Start over</button></div>
+    </section>
+    <aside class="rail" aria-labelledby="notes-title"><div class="notes">
+      <p class="kicker"><span class="crosshair" aria-hidden="true">⌖</span> FIELD NOTES</p>
+      <h2 id="notes-title">Your path,<br><em>taking shape.</em></h2>
+      <div class="rule"></div><dl id="context-list"></dl><p id="rail-hint" class="rail-hint">Your choices appear here as the conversation unfolds.</p>
+    </div><div class="local-note"><span class="save-symbol" aria-hidden="true">◇</span><div><strong>On this browser</strong><p id="save-state">Your route is saved on this device.</p></div></div></aside>
+  </section>
+  <footer class="foot"><span>SkillPath <span aria-hidden="true">/</span> Career fieldguide</span><span>Made for curious people.</span></footer>
+</main>
+<div id="announce" aria-live="polite" class="sr"></div>
+<dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-inner"><p class="kicker"><span class="bar"></span> STUDIO NOTES</p><h2 id="about-title">How it works</h2><p>Tell us what interests you, then follow the questions that fit your replies. You can choose a suggestion, write your own answer, or go back and try a different direction.</p><p>The guide matches your answers to curated paths. Your roadmap includes a project, weekly effort and concrete milestones. It’s a starting point to explore, not a career assessment.</p><p>Replies go to SkillPath to generate each step. This browser keeps a copy so you can continue later. Start over clears that saved copy.</p><form method="dialog"><button class="primary">Got it</button></form></div></dialog>
+<dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-inner"><p class="kicker"><span class="bar"></span> NEW ROUTE</p><h2 id="reset-title">Start fresh?</h2><p>This clears this browser’s fieldguide answers, draft and completed milestones. You can explore a different path afterward.</p><div class="actions"><button class="secondary" id="reset-cancel" type="button">Keep my path</button><button class="primary" id="reset-confirm" type="button">Clear and restart</button></div></div></dialog>
+</body></html>

@@ -1,85 +1,60 @@
-# SkillPath AI
+# SkillPath AI — a conversation that becomes a career roadmap
 
-[**Live demo**](https://skillpath-ai.embarko.app/) · [Model card](ml/MODEL_CARD.md)
+**V3 · contextual career discovery and personalized learning**
 
-**A personalized mathematics learning studio powered by a trained knowledge-tracing model.**
+The original trained Bayesian mathematics application is preserved on the [v1-math branch](https://github.com/Dev-belani15/skillpath-ai/tree/v1-math) and its [Embarko demo](https://skillpath-ai.embarko.app/) remains available. V3 is a tech-first contextual career guide; its career recommendations are not produced by the original trained mathematics model.
 
-SkillPath adapts practice to the learner's estimated knowledge rather than sending every learner through the same fixed sequence. It uses a real statistical machine-learning model, a transactional API and an original question bank. No cloud AI key or hosted LLM is necessary.
+## Start
 
-## What it does
+On Windows, extract the ZIP and run START_WINDOWS.bat (Python 3 installed); the initial dependency install uses the internet, but the default conversation does not.
 
-- Creates a pseudonymous practice session, builds a six-topic mathematics skill map, and recommends a next step based on prerequisites and observed answers.
-- Serves a curated lesson and question bank; grades attempts in the backend, updates mastery with Bayesian Knowledge Tracing, and recommends practice, progression or review.
-- Prevents duplicate answer updates, isolates learners with opaque session cookies, persists progress, and supports session erasure.
-- Runs a lightweight server-side inference engine from fitted model parameters, with reproducible offline training and separate held-out-learner evaluation.
-- Provides authored hints and worked solutions. Optional local [Ollama integration](docs/local-llm.md) can supplement answers with explanatory text after submission. It is off by default and always falls back to authored content.
+```sh
+python -m venv .venv
+# Windows: .venv\Scripts\activate
+# Linux/macOS: source .venv/bin/activate
+pip install -r requirements.txt
+python main.py
+```
+
+Open http://127.0.0.1:8000. FastAPI documentation: http://127.0.0.1:8000/docs.
+
+## The experience
+
+The catalog covers 12 tech and adjacent career domains, 25 specializations and 50 selectable project briefs, with 75 authored learning milestones.
+
+Example: an Agentic AI learner can explore workflow automation, tool-using assistants or multi-agent coordination. The workflow path asks about connecting steps and can lead to an inbox triage project; the multi-agent branch asks about handoffs and can lead to a research-and-review desk. Those are different contextual questions, not a single quiz with a renamed result.
+
+Write an interest naturally, for example, “I like agentic AI.” SkillPath asks a relevant follow-up, distinguishes different specialties, and adjusts the next question according to each response. With an explicit correction, the conversation can change field. Your experience, goal, project choice and available weekly time inform the learning plan. You can revise earlier answers instead of accepting a fixed assessment.
+
+The default system is a curated domain knowledge base and deterministic, context-sensitive dialogue engine. It does not use a trained career model, claim to infer aptitude, or promise employment. An unknown or ambiguous response is clarified rather than silently classified. The math-specific BKT of the original release is not applied to career fit.
+
+Career suggestions are educational exploration, not professional career counseling. Time estimates are starting points rather than promises of job readiness. The project is independent of the organizations in the resource links.
+
+## Optional AI interpretation
+
+No API key is required for the built-in domains and pathways. If you choose to configure an optional Groq model, use server environment variables `SKILLPATH_GROQ_API_KEY` and `SKILLPATH_GROQ_MODEL`. Pick a model supporting chat completions and JSON output from the official provider documentation. Do not put a key in JavaScript, your repository, or public browser storage; configure it in a secure server environment. Users must opt in separately before sending a bounded, filtered vocabulary representation of their reply and the current question/options to the provider. Full conversation history is not sent. The assistant maps the response to an existing suggestion or asks to clarify; unrecognized input and provider failure never break the normal flow. External interpretation is optional, not a claim of unrestricted AI career counseling. An in-process global rate limit of five calls/minute and thirty/hour reduces anonymous paid-proxy abuse; production deployment would also need account-level quotas and edge rate limiting.
+
+There is no user account or server-side conversation database in this prototype. Conversation and milestone state are stored in the local browser; users can clear it. The API processes bounded inputs without logging their content. Avoid including private details in replies.
 
 ## Architecture
 
-```text
-Browser (accessible learning workspace)
-   │ same-origin HTTP + opaque session
-FastAPI — session, curriculum, attempts, dashboard, recommendations
-   ├── SQLite transactions — learner, progress, question issuance
-   ├── BKT inference — compact fitted parameters (no external service)
-   └── optional local Ollama — explanations only
+- `knowledge.py`: original domain and specialty knowledge, resource references, project alternatives and milestone content.
+- `dialogue.py`: pure contextual conversation state and branch selection; replay validated from user's responses.
+- `roadmap.py`: prerequisite-ordered milestones, pacing, goals, project adaptation.
+- `provider.py`: optional bounded external interpretation, fail-closed.
+- `main.py`: typed FastAPI endpoints, privacy and content-length guards.
+- `web/`: responsive conversation workspace and progress tracker.
 
-Offline: ASSISTments dataset → learner-separated fitting/evaluation → model artifact
-```
+## Deployment
 
-**Tech:** Python 3.12, FastAPI, Uvicorn, SQLite, NumPy/SciPy (training only), browser-native HTML/CSS/JavaScript, optional Ollama. Single-process demo; no managed database or Redis is required. The design can be expanded to PostgreSQL and workers later, but those services are not part of this version.
-
-## Start locally
-
-**Windows PowerShell**
-
-```powershell
-py -3.12 -m venv .venv
-.\.venv\Scripts\python.exe -m pip install -r requirements.txt
-.\.venv\Scripts\python.exe start.py
-```
-
-**Linux/macOS**
-
-```sh
-python3 -m venv .venv
-. .venv/bin/activate
-pip install -r requirements.txt
-python start.py
-```
-
-Open http://127.0.0.1:8000. API docs are at http://127.0.0.1:8000/docs; health is `/api/health`. This starts the complete learning application with the supplied model, no permissions to a third-party service, no account credentials, and no additional data download.
-
-Optional Docker local run: `docker compose up --build`. The named volume retains demo progress. Training is intentionally separate from runtime.
-
-## Train and evaluate
-
-The artifact in `ml/parameters.json` was fitted using the corrected ASSISTments 2009–2010 Skill Builder dataset. [Model card](ml/MODEL_CARD.md) documents the exact release, selected math tags, learner-held-out splitting, evaluation, calibration tradeoffs, limitations and reproduction steps. Raw student-level records are not included. The model's estimates are not a grade, disability diagnosis or proof that an educational intervention improves learning.
-
-```sh
-pip install -r requirements-train.txt
-python ml/train.py /path/to/corrected-assistments.csv
-```
-
-The source question bank is new authored educational material, not copied from the training dataset. Broad topic mapping is an educational demonstration; validate locally before applying it to real learners.
-
-## Deploy
-
-The single process can be hosted on a Python/FastAPI-compatible platform, such as Embarko or Render. Use `pip install -r requirements.txt` and `python start.py`, with the platform-assigned `PORT`. Set `SKILLPATH_DB_PATH` to a persistent writable volume if supported; local disk may not persist across restarts on free plans. Set `SKILLPATH_SECURE_COOKIE=1` for HTTPS. Keep `SKILLPATH_LOCAL_LLM=0` for a public CPU-only demo. Do not expose a home Ollama instance to the internet. Public deployment needs platform authorization and appropriate storage/access policies; use anonymous demonstration sessions, not real school records.
+The root FastAPI ASGI application and Python 3.12 configuration are compatible with Vercel’s Python runtime. Import this repository using the FastAPI framework preset and the repository root; no separate frontend build is required. The stateless API does not require a persistent database or an external AI key. Keep optional provider configuration disabled until a budget and appropriate rate limits have been set.
 
 ## Verification
 
 ```sh
 pip install -r requirements-test.txt
-python data/verify_curriculum.py
 python -m unittest discover -s tests -v
-python -m unittest discover -s ml -p 'test_*.py' -v
-node --check web/app.mjs
-node --check web/ui.mjs
+node --check web/app.js
 ```
 
-Development checks exercise API workflow, isolation, persistence, model inference, fallback tutor and input errors. The integrated desktop browser test verified a hint, a correct answer, an incorrect answer, changing mastery, an adaptive next question, the updated workspace, and model provenance. Mobile layout is implemented responsively but has not been checked on physical devices. The optional local LLM path was tested with simulated responses, not a running Ollama model. A model's predictive evaluation is separate from evidence of educational improvement; the latter requires a real learner study. See `docs/` for local tutor configuration and design notes.
-
-## Scope and privacy
-
-The current application covers arithmetic, fractions, decimals, percentages, algebra and geometry. It uses pseudonymous browser sessions; no student names or email addresses are required. It is an educational prototype, not school production software or a formal assessment service. A deployed production service would require retention policies, abuse controls, backups, consent/access controls appropriate to the learner population and an independently evaluated curriculum.
+The server defaults to local loopback and supports platform-assigned PORT for deployment. Do not overwrite live V1 before approving the new experience.

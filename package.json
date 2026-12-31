@@ -1,8 +1,1 @@
-{
-  "name": "skillpath-ai",
-  "private": true,
-  "scripts": {
-    "dev": "python start.py",
-    "check": "node --check web/app.mjs && node --check web/ui.mjs"
-  }
-}
+{"private":true,"name":"skillpath-v3","scripts":{"dev":"python start.py","check":"node --check web/app.js"}}

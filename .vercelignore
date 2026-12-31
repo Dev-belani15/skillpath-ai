@@ -1,0 +1,12 @@
+.venv/
+__pycache__/
+**/__pycache__/
+*.pyc
+.env
+.env.*
+.git/
+.github/
+.vercel/
+tests/
+requirements-test.txt
+START_WINDOWS.bat
