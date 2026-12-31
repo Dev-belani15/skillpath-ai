@@ -2,7 +2,7 @@
 
 **V4 · multi-stream career discovery and personalized learning**
 
-[**Live career guide on ChatGPT Sites**](https://skillpath-ai.roomyserval1024.chatgpt.site)
+[**Live career guide on Vercel**](https://skillpath-ai-phi.vercel.app/) · [AI-assisted ChatGPT Sites edition](https://skillpath-ai.roomyserval1024.chatgpt.site)
 
 The live deployment runs an equivalent JavaScript Worker port of the Python conversation and roadmap engines, with opt-in Groq access protected by server-side limits. This repository contains the FastAPI implementation.
 
