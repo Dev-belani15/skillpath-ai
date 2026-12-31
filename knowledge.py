@@ -384,3 +384,23 @@ DOMAINS["operations"] = _domain("Business & service operations", "operations|bus
         ], "https://www.gov.uk/service-manual/design"),
 })
 
+# === SkillPath V4 student and career expansion ===
+
+# Categorize original fields alongside the new student-facing areas.
+for _key, _group in {'agentic-ai': 'Technology & computing',
+ 'llm-rag': 'Technology & computing',
+ 'applied-ml': 'Technology & computing',
+ 'data': 'Technology & computing',
+ 'backend': 'Technology & computing',
+ 'cybersecurity': 'Technology & computing',
+ 'cloud': 'Technology & computing',
+ 'frontend': 'Technology & computing',
+ 'ux': 'Creative arts & design',
+ 'mobile': 'Technology & computing',
+ 'product': 'Commerce & business',
+ 'operations': 'Commerce & business'}.items():
+    DOMAINS[_key]["group"] = _group
+
+from pathlib import Path as _CatalogPath
+import json as _catalog_json
+DOMAINS.update(_catalog_json.loads(_CatalogPath(__file__).with_name("catalog_v4.json").read_text(encoding="utf-8")))

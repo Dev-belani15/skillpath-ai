@@ -1,4 +1,4 @@
-"""SkillPath V3 conversational career discovery; default fully API-free."""
+"""SkillPath V4 conversational career discovery; default fully API-free."""
 from pathlib import Path
 from typing import Annotated
 from fastapi import FastAPI, HTTPException, Request, Response
@@ -11,7 +11,7 @@ import time
 from collections import deque
 from threading import Lock
 
-app=FastAPI(title="SkillPath – Contextual Career Guide",version="3.0.0-prototype")
+app=FastAPI(title="SkillPath – Contextual Career Guide",version="4.0.0")
 logger=logging.getLogger(__name__)
 # Strict global limit: activation should not turn an anonymous demo into an
 # unlimited paid proxy. This intentionally applies even behind shared proxies.
@@ -54,7 +54,8 @@ async def privacy_and_limits(request:Request,call_next):
 def health():
     from provider import configured
     from knowledge import DOMAINS
-    return {"status":"ok","provider_configured":configured(),"domains":len(DOMAINS),"engine":"contextual knowledge catalog + deterministic dialogue","trained_career_model":False}
+    tracks=[t for d in DOMAINS.values() for t in d["tracks"].values()]
+    return {"status":"ok","provider_configured":configured(),"version":"4.0","domains":len(DOMAINS),"specialties":len(tracks),"projects":sum(len(t["projects"]) for t in tracks),"milestones":sum(len(t["milestones"]) for t in tracks),"engine":"contextual knowledge catalog + deterministic dialogue","trained_career_model":False}
 
 @app.post("/api/conversation")
 def conversation(body:Conversation):

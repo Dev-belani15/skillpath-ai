@@ -3,9 +3,9 @@
 <head>
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="theme-color" content="#f8f8f4">
 <title>SkillPath · Career fieldguide</title>
-<meta name="description" content="A conversation about what you like to build, and a learning route you can make your own.">
+<meta name="description" content="Explore careers across science, commerce, arts and technology, then discover a learning route that fits your interests.">
 <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='10' fill='%231b3b33'/%3E%3Cpath d='M10 29 L18 21 L18 12 M18 21 L29 10' stroke='%23d8fa91' stroke-width='3' fill='none'/%3E%3C/svg%3E">
-<link rel="stylesheet" href="/style.css"><script src="/app.js" defer></script>
+<link rel="stylesheet" href="/style.css?v=4" /><script src="/pdf.js?v=4" defer></script><script src="/app.js?v=4" defer></script>
 </head>
 <body>
 <a class="skip" href="#workspace">Skip to your path</a>
@@ -18,7 +18,7 @@
   <section class="intro" aria-labelledby="page-title">
     <div class="intro-copy"><p class="kicker"><span class="bar"></span> CAREER FIELDGUIDE <span class="dim-divider">/</span> <span class="light-label">STUDIO 01</span></p>
     <h1 id="page-title">Find your <em>direction.</em></h1>
-    <p class="standfirst" id="intro-sub">Start with something you like. Each reply shapes the next question and the project you’ll learn by building.</p></div>
+    <p class="standfirst" id="intro-sub">Whatever you’re studying, start with what interests you. Each reply shapes your next question and the learning route you’ll explore.</p></div>
     <div class="paper-map" aria-hidden="true">
       <svg viewBox="0 0 258 122" fill="none"><defs><pattern id="paperdots" width="12" height="12" patternUnits="userSpaceOnUse"><circle cx="1" cy="1" r=".85" fill="#a1ada0"/></pattern></defs><rect width="258" height="122" fill="url(#paperdots)" opacity=".52"/><path d="M3 95h45c19 0 26-53 50-53h32c31 0 30 41 62 41h60" stroke="#c0c6b7" stroke-dasharray="4 5"/><path d="M3 95h38c24 0 28-24 54-24h38c28 0 37-53 68-53h49" stroke="#216144" stroke-width="2.5"/><circle cx="97" cy="71" r="6" fill="#f6f7ed" stroke="#216144" stroke-width="2"/><circle cx="201" cy="18" r="6" fill="#d8f398" stroke="#216144" stroke-width="2"/><path d="m241 11 10 7-10 7" stroke="#216144" stroke-width="2.5"/><text x="4" y="113">START / 01</text><text x="177" y="108">OPEN ROUTE</text></svg>
     </div>
@@ -37,7 +37,25 @@
             <div class="composer-tools"><span id="input-help">In your own words</span><button id="submit-answer" class="primary" type="submit" disabled>Send reply <span aria-hidden="true">↗</span></button></div>
           </div>
         </form>
-        <div id="suggestion-wrap" hidden><p class="options-label">Or try a starting point</p><div id="suggestions" class="chips" role="group" aria-label="Suggested answers"></div></div>
+        <div id="suggestion-wrap" hidden>
+          <p class="options-label" id="options-label">Or try a starting point</p>
+          <div id="suggestions" class="chips" role="group" aria-label="Suggested answers"></div>
+          <section class="field-browser" id="field-browser" aria-labelledby="field-heading" hidden>
+            <div class="field-top"><h3 id="field-heading">Explore by field</h3><span class="field-count" id="field-total"></span></div>
+            <div class="field-search">
+              <svg viewBox="0 0 24 24" fill="none" aria-hidden="true"><circle cx="10.5" cy="10.5" r="6.5"/><path d="m15.3 15.3 5 5"/></svg>
+              <label for="field-query" class="sr">Search career fields</label>
+              <input id="field-query" type="search" placeholder="Search fields, subjects or interests" maxlength="100" autocomplete="off" aria-describedby="field-search-tip">
+              <button class="field-clear" id="field-clear" type="button" hidden>Clear</button>
+            </div>
+            <p id="field-search-tip" class="field-tip">Search all fields, or choose a group to explore. You can always write your own interest above.</p>
+            <div id="field-nav" class="field-nav" hidden><button id="field-all" type="button" class="text-button">← All fields</button><h4 id="field-active" tabindex="-1"></h4></div>
+            <p id="field-status" class="field-status" role="status" aria-live="polite"></p>
+            <div id="field-groups" class="field-groups" role="group" aria-label="Career field groups"></div>
+            <div id="field-results" class="field-results" role="group" aria-label="Available career fields" hidden></div>
+            <button class="field-more secondary" id="field-more" type="button" hidden>Show more fields</button>
+          </section>
+        </div>
         <div id="assist-wrap" hidden><details class="assist" id="assist"><summary>Optional AI assistance</summary><p>Groq can help phrase a specific next question or match your wording to an existing direction. Each action sends a filtered version of this reply and relevant question context, not your full conversation. Don’t include personal details. Regular answers never require Groq.</p><div class="actions"><button id="ai-followup" class="primary" type="button">Send reply with AI follow-up</button><button id="interpret" class="secondary" type="button">Help match my wording</button></div><div id="match" role="status"></div></details></div>
         <p class="quiet-note">No account needed. Avoid sharing names, emails or other personal details.</p>
       </section>
@@ -54,6 +72,6 @@
   <footer class="foot"><span>SkillPath <span aria-hidden="true">/</span> Career fieldguide</span><span>Made for curious people.</span></footer>
 </main>
 <div id="announce" aria-live="polite" class="sr"></div>
-<dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-inner"><p class="kicker"><span class="bar"></span> STUDIO NOTES</p><h2 id="about-title">How it works</h2><p>Tell us what interests you, then follow the questions that fit your replies. You can choose a suggestion, write your own answer, or go back and try a different direction.</p><p>The guide matches your answers to curated paths. Your roadmap includes a project, weekly effort and concrete milestones. It’s a starting point to explore, not a career assessment.</p><p>Replies go to SkillPath to generate each step. This browser keeps a copy so you can continue later. Start over clears that saved copy.</p><form method="dialog"><button class="primary">Got it</button></form></div></dialog>
+<dialog id="about-dialog" aria-labelledby="about-title"><div class="dialog-inner"><p class="kicker"><span class="bar"></span> STUDIO NOTES</p><h2 id="about-title">How it works</h2><p>Tell us what interests you, then follow the questions that fit your replies. Browse fields if you’re unsure, write your own answer, or go back and try a different direction.</p><p>The guide matches your answers to curated paths. Your roadmap includes a project, weekly effort and concrete milestones. It’s a starting point to explore, not a career assessment, accredited course, degree or professional license.</p><p>Replies go to SkillPath to generate each step. This browser keeps a copy so you can continue later. Start over clears that saved copy.</p><form method="dialog"><button class="primary">Got it</button></form></div></dialog>
 <dialog id="reset-dialog" aria-labelledby="reset-title"><div class="dialog-inner"><p class="kicker"><span class="bar"></span> NEW ROUTE</p><h2 id="reset-title">Start fresh?</h2><p>This clears this browser’s fieldguide answers, draft and completed milestones. You can explore a different path afterward.</p><div class="actions"><button class="secondary" id="reset-cancel" type="button">Keep my path</button><button class="primary" id="reset-confirm" type="button">Clear and restart</button></div></div></dialog>
 </body></html>

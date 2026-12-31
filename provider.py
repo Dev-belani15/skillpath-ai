@@ -111,6 +111,19 @@ one two three four five six seven eight nine ten twelve fifteen twenty weekly pe
 monthly month months every each
 """.split())
 
+# A bounded authored vocabulary, never expanded with received learner text.
+from knowledge import DOMAINS as _CATALOG
+_catalog_words = set()
+for _domain in _CATALOG.values():
+    _labels = [_domain["title"], *(_domain.get("aliases") or [])]
+    for _track in _domain.get("tracks", {}).values():
+        _labels.extend([_track["title"], *(_track.get("aliases") or []), *(_track.get("skills") or []),
+                        *(p["title"] for p in _track.get("projects") or [])])
+    for _label in _labels:
+        _catalog_words.update(re.findall(r"[a-z]+(?:[+#]{1,2})?", _label.lower()))
+_VOCABULARY = _VOCABULARY.union(_catalog_words)
+_PERSONAL_DETAILS = re.compile(r"\b(?:i (?:was|am|have been) diagnosed|my (?:diagnosis|medical history|medical report|health record|patient|prescription|medication|disease|symptoms|bank balance|bank details|income|salary|debts?|credit score|legal case|court case|criminal record|passport|school name)|our patient|patient named)\b", re.IGNORECASE)
+
 # Decline recognisable private material entirely, rather than trying to redact
 # a mostly private reply. Unknown words and numbers are withheld separately.
 _PRIVATE = re.compile(
@@ -158,7 +171,7 @@ def _terms(value: object, limit: int) -> str | None:
         return None
     if any(ord(char) < 32 and char not in "\r\n\t" for char in value):
         return None
-    if _PRIVATE.search(value) or _INSTRUCTION.search(value):
+    if _PRIVATE.search(value) or _PERSONAL_DETAILS.search(value) or _INSTRUCTION.search(value):
         return None
     value = value.lower().replace("don’t", "do not").replace("don't", "do not")
     value = value.replace("can't", "cannot").replace("can’t", "cannot")

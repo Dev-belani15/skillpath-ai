@@ -229,7 +229,20 @@ def build_roadmap(context: dict) -> dict:
     goal = ctx.get("goal") if ctx.get("goal") in tuple(GOALS) else "explore"
     level_label, level_reason, first_scale, later_scale = LEVELS[exp]
     objective, goal_check, goal_submission = GOALS[goal]
-    role, exercise, field_check = TRACK_WORK.get(track_id, (None, *FIELD_PRACTICE.get(domain_id, DEFAULT_PRACTICE)))
+    education_note = track.get("education_note") if isinstance(track.get("education_note"), str) else domain.get("education_note") if isinstance(domain.get("education_note"), str) else ""
+    base_role, base_exercise, base_field_check = TRACK_WORK.get(track_id, (None, *FIELD_PRACTICE.get(domain_id, DEFAULT_PRACTICE)))
+    def authored(key, fallback):
+        value = track.get(key)
+        return value if isinstance(value, str) and value.strip() else fallback
+    role, exercise, field_check = authored("career_role", base_role), authored("first_action", base_exercise), authored("acceptance_check", base_field_check)
+    if education_note and goal == "job":
+        objective = "an exploration portfolio sample to discuss with a teacher or career adviser"
+        goal_check = "Describe the sample, what you learned and the formal study or supervised training you would still need. It is not job qualification evidence."
+        goal_submission = "Include a short reflection and questions to ask a qualified adviser about further study."
+    elif education_note and goal == "product":
+        objective = "a safe learning demonstration, not a professional service"
+        goal_check = "Use only low-risk, fictional, public or synthetic examples and explain the limits of your educational demonstration."
+        goal_submission = "Include a note explaining how this educational sample differs from real professional practice."
     projects = track.get("projects", [])
     pid, typed_title = ctx.get("project_id"), ctx.get("project_title")
     selected = next((p for p in projects if (pid and p.get("id") == pid) or (isinstance(typed_title, str) and typed_title.casefold().strip() == p["title"].casefold())), None)
@@ -241,7 +254,7 @@ def build_roadmap(context: dict) -> dict:
     else:
         theme = _custom_theme(typed_title)
         project_title = (f"{theme}: {track_title}" if theme else f"Your {track_title} prototype")
-        brief = f"Use a small, shareable example for your own idea. Define one outcome, then demonstrate it using {track_title.lower()}."
+        brief = f"Create a safe educational sample using fictional, public or synthetic material to explore {track_title.lower()}. Do not attempt professional practice." if education_note else f"Use a small, shareable example for your own idea. Define one outcome, then demonstrate it using {track_title.lower()}."
 
     skills = _topics(track.get("skills"))
     milestones = track.get("milestones") or [{"title": "Make one working slice", "topics": skills[:2], "deliverable": "One working example with a repeatable check.", "hours": 4}]
@@ -289,6 +302,7 @@ def build_roadmap(context: dict) -> dict:
     return {
         "domain_title": domain_title, "track_title": track_title,
         "career_direction": role,
+        **({"education_note": education_note} if education_note else {}),
         "summary": f"Build {project_title} as {objective}. Start with {stages[0]['topics'][0] if stages[0]['topics'] else track_title} and finish with something you can demonstrate.",
         "why": [f"You narrowed {domain_title} to {track_title}, so the practice focuses on that work rather than the whole field.",
                 f"Your starting point calls for {level_reason}." + (f" One related role to explore: {role}." if role else ""),
@@ -296,5 +310,5 @@ def build_roadmap(context: dict) -> dict:
         "weekly_hours": weekly, "weeks": ceil(elapsed / weekly), "total_hours": elapsed,
         "project": {"title": project_title, "brief": brief, "acceptance": [field_check, level_check, goal_check]},
         "stages": stages, "resources": _resources(track, track_title), "next_action": next_action,
-        "disclaimer": "A starting plan based on the preferences you shared, not an aptitude test or a job guarantee. Hours are estimates; adjust them after your first session.",
+        "disclaimer": "A starting plan based on the preferences you shared, not an aptitude test or a job guarantee. Hours are estimates; adjust them after your first session." + (" This short plan is for exploration, not a degree, license, certification, admission decision, or substitute for supervised professional training." if education_note else ""),
     }

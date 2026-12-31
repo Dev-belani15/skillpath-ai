@@ -1,12 +1,12 @@
 # SkillPath AI — a conversation that becomes a career roadmap
 
-**V3 · contextual career discovery and personalized learning**
+**V4 · multi-stream career discovery and personalized learning**
 
 [**Live career guide on ChatGPT Sites**](https://skillpath-ai.roomyserval1024.chatgpt.site) · [Original math ML project (V1)](https://github.com/Dev-belani15/skillpath-ai/tree/v1-math)
 
-The live deployment runs an equivalent JavaScript Worker port of the Python conversation and roadmap engines, with opt-in Groq access protected by server-side limits. The repository documents the original FastAPI implementation.
+The live deployment runs an equivalent JavaScript Worker port of the Python conversation and roadmap engines, with opt-in Groq access protected by server-side limits. This repository contains the FastAPI implementation.
 
-The original trained Bayesian mathematics application is preserved on the [v1-math branch](https://github.com/Dev-belani15/skillpath-ai/tree/v1-math) and its [Embarko demo](https://skillpath-ai.embarko.app/) remains available. V3 is a tech-first contextual career guide; its career recommendations are not produced by the original trained mathematics model.
+The original trained Bayesian mathematics application is preserved on the [v1-math branch](https://github.com/Dev-belani15/skillpath-ai/tree/v1-math) and its [Embarko demo](https://skillpath-ai.embarko.app/) remains available. V4 is a cross-disciplinary contextual career guide; its career recommendations are not produced by the original trained mathematics model.
 
 ## Start
 
@@ -24,7 +24,13 @@ Open http://127.0.0.1:8000. FastAPI documentation: http://127.0.0.1:8000/docs.
 
 ## The experience
 
-The catalog covers 12 tech and adjacent career domains, 25 specializations and 50 selectable project briefs, with 75 authored learning milestones.
+Explore 35 career domains, 128 specializations, 256 independently authored project choices and 384 structured learning milestones across science, medicine, engineering, mathematics, technology, commerce, finance, law and governance, arts, design, humanities, education, social science, languages, hospitality, trades and sport.
+ 
+- Start with a free-text interest or browse the searchable career atlas.
+- Broad school-stream choices (science, commerce, arts, PCM or PCB) lead to a clarifying question rather than a fixed recommendation.
+- Distinct specializations have their own project, role, topics, learning deliverables and acceptance criteria.
+- Choose a goal and weekly study time; revise answers and download a polished PDF including progress, source links and qualification notes.
+- Regulated fields use safe educational exercises and describe the need to verify formal requirements with the relevant local authority; they do not give clinical, legal, financial or operational advice.
 
 Example: an Agentic AI learner can explore workflow automation, tool-using assistants or multi-agent coordination. The workflow path asks about connecting steps and can lead to an inbox triage project; the multi-agent branch asks about handoffs and can lead to a research-and-review desk. Those are different contextual questions, not a single quiz with a renamed result.
 
@@ -32,7 +38,7 @@ Write an interest naturally, for example, “I like agentic AI.” SkillPath ask
 
 The default system is a curated domain knowledge base and deterministic, context-sensitive dialogue engine. It does not use a trained career model, claim to infer aptitude, or promise employment. An unknown or ambiguous response is clarified rather than silently classified. The math-specific BKT of the original release is not applied to career fit.
 
-Career suggestions are educational exploration, not professional career counseling. Time estimates are starting points rather than promises of job readiness. The project is independent of the organizations in the resource links.
+Career suggestions are educational exploration, not an aptitude diagnosis or professional career counseling. Time estimates cover short practice plans, not degrees, admission, licensure or promises of job readiness. Requirements vary by jurisdiction. The project is independent of the organizations in the resource links.
 
 ## Optional AI interpretation
 
@@ -42,12 +48,12 @@ There is no user account or server-side conversation database in this prototype.
 
 ## Architecture
 
-- `knowledge.py`: original domain and specialty knowledge, resource references, project alternatives and milestone content.
+- `knowledge.py` and `catalog_v4.json`: original domain and specialty knowledge, source references, project alternatives and milestone content.
 - `dialogue.py`: pure contextual conversation state and branch selection; replay validated from user's responses.
 - `roadmap.py`: prerequisite-ordered milestones, pacing, goals, project adaptation.
 - `provider.py`: optional bounded external interpretation and follow-up generation, fail-closed.
 - `main.py`: typed FastAPI endpoints, privacy and content-length guards.
-- `web/`: responsive conversation workspace and progress tracker.
+- `web/`: responsive field discovery, conversational workspace, progress tracker and client-side PDF export.
 
 ## Deployment
 
