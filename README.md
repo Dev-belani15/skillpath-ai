@@ -2,11 +2,9 @@
 
 **V4 · multi-stream career discovery and personalized learning**
 
-[**Live career guide on ChatGPT Sites**](https://skillpath-ai.roomyserval1024.chatgpt.site) · [Original math ML project (V1)](https://github.com/Dev-belani15/skillpath-ai/tree/v1-math)
+[**Live career guide on ChatGPT Sites**](https://skillpath-ai.roomyserval1024.chatgpt.site)
 
 The live deployment runs an equivalent JavaScript Worker port of the Python conversation and roadmap engines, with opt-in Groq access protected by server-side limits. This repository contains the FastAPI implementation.
-
-The original trained Bayesian mathematics application is preserved on the [v1-math branch](https://github.com/Dev-belani15/skillpath-ai/tree/v1-math) and its [Embarko demo](https://skillpath-ai.embarko.app/) remains available. V4 is a cross-disciplinary contextual career guide; its career recommendations are not produced by the original trained mathematics model.
 
 ## Start
 
@@ -24,7 +22,7 @@ Open http://127.0.0.1:8000. FastAPI documentation: http://127.0.0.1:8000/docs.
 
 ## The experience
 
-Explore 35 career domains, 128 specializations, 256 independently authored project choices and 384 structured learning milestones across science, medicine, engineering, mathematics, technology, commerce, finance, law and governance, arts, design, humanities, education, social science, languages, hospitality, trades and sport.
+Explore 35 career domains, 128 specializations, 256 independently authored project choices and 384 structured learning milestones across science, medicine, engineering, technology, commerce, finance, law and governance, arts, design, humanities, education, social science, languages, hospitality, trades and sport.
  
 - Start with a free-text interest or browse the searchable career atlas.
 - Broad school-stream choices (science, commerce, arts, PCM or PCB) lead to a clarifying question rather than a fixed recommendation.
@@ -36,7 +34,7 @@ Example: an Agentic AI learner can explore workflow automation, tool-using assis
 
 Write an interest naturally, for example, “I like agentic AI.” SkillPath asks a relevant follow-up, distinguishes different specialties, and adjusts the next question according to each response. With an explicit correction, the conversation can change field. Your experience, goal, project choice and available weekly time inform the learning plan. You can revise earlier answers instead of accepting a fixed assessment.
 
-The default system is a curated domain knowledge base and deterministic, context-sensitive dialogue engine. It does not use a trained career model, claim to infer aptitude, or promise employment. An unknown or ambiguous response is clarified rather than silently classified. The math-specific BKT of the original release is not applied to career fit.
+The default system is a curated domain knowledge base and deterministic, context-sensitive dialogue engine. It does not use a trained career model, claim to infer aptitude, or promise employment. An unknown or ambiguous response is clarified rather than silently classified.
 
 Career suggestions are educational exploration, not an aptitude diagnosis or professional career counseling. Time estimates cover short practice plans, not degrees, admission, licensure or promises of job readiness. Requirements vary by jurisdiction. The project is independent of the organizations in the resource links.
 
@@ -67,4 +65,4 @@ python -m unittest discover -s tests -v
 node --check web/app.js
 ```
 
-The server defaults to local loopback and supports platform-assigned PORT for deployment. Do not overwrite live V1 before approving the new experience.
+The server defaults to local loopback and supports platform-assigned PORT for deployment.
